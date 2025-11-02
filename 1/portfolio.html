@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rasean Leigh Arenas - Interactive Portfolio</title>
+    <!-- Chosen Palette: "Warm Neutral & Subtle Violet" -->
+    <!-- Application Structure Plan: A single-page application with a sticky top navigation bar for easy access to all sections. The structure is thematic: "Home" (About Me/Hero), "Skills" (with an interactive Radar Chart and toggles), "Experience" (with JS-powered tabs for sub-roles), "Portfolio" (visual grid), and "Education." This non-linear structure is chosen for usability, allowing a user (e.g., a recruiter) to instantly jump to the most relevant information. The interactivity in the "Skills" and "Experience" sections is designed to distill complex information into a clean, explorable format, which is a significant improvement over a static PDF. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Personal Info & Objectives -> Goal: Inform -> Presentation: Hero section with "About Me" text and profile image. -> Interaction: None (serves as landing). -> Justification: Creates a personal, strong introduction. -> Library: HTML/Tailwind.
+        - Report Info: Skills (3 categories) -> Goal: Inform/Compare -> Presentation: Chart.js Radar Chart to visualize the 3 skill categories as core competencies, plus JS-powered toggleable cards below to show the specific bullet points for each. -> Interaction: Chart hover (native); Button click (JS) to toggle visibility of skill details. -> Justification: Transforms a static list into an engaging, visual summary of competencies. -> Library: Chart.js (Canvas), Vanilla JS.
+        - Report Info: Work Experience (2 jobs, 1 with 3 sub-roles) -> Goal: Organize/Drill-Down -> Presentation: A tabbed interface for the "MySource BPO" role. JS listeners on "Digital Marketing," "Graphic Design," and "Real Estate" buttons change the content in a shared details pane. -> Interaction: Button click (JS) to switch active tab and update `innerHTML` of the content area. -> Justification: This is the most logical way to handle the resume's most complex section, allowing users to filter for the specific sub-role they care about without clutter. -> Library: Vanilla JS, HTML/Tailwind.
+        - Report Info: Sample Works (Links) -> Goal: Showcase -> Presentation: 2-column grid of image cards using the provided preview images. -> Interaction: Cards are clickable links to external URLs. -> Justification: Provides immediate visual proof of creative skills. -> Library: HTML/Tailwind.
+        - Report Info: Education -> Goal: Inform -> Presentation: Simple timeline/list. -> Interaction: None. -> Justification: Clear, concise presentation of background info. -> Library: HTML/Tailwind.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* bg-slate-50 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active {
+            border-color: #4f46e5; /* indigo-600 */
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .toggle-btn.active {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+        }
+        section {
+            padding-top: 80px; /* Offset for sticky nav */
+            margin-top: -80px;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Sticky Navigation -->
+    <nav class="sticky top-0 z-50 w-full bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0">
+                    <span class="text-xl font-bold text-indigo-600">Rasean Leigh Arenas</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#home" class="nav-link text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                        <a href="#skills" class="nav-link text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Skills</a>
+                        <a href="#experience" class="nav-link text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Experience</a>
+                        <a href="#portfolio" class="nav-link text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Portfolio</a>
+                        <a href="#education" class="nav-link text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Education</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-indigo-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
+                        <span class="sr-only">Open main menu</span>
+                        <div id="menu-icon-open" class="block h-6 w-6">
+                            <span class="block w-6 h-0.5 bg-gray-600 mb-1"></span>
+                            <span class="block w-6 h-0.5 bg-gray-600 mb-1"></span>
+                            <span class="block w-6 h-0.5 bg-gray-600"></span>
+                        </div>
+                        <div id="menu-icon-close" class="hidden h-6 w-6">
+                            <span class="block w-6 h-0.5 bg-gray-600 transform rotate-45 translate-y-1.5"></span>
+                            <span class="block w-6 h-0.5 bg-gray-600 transform -rotate-45 -translate-y-0"></span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="nav-link text-gray-600 hover:bg-gray-100 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Home</a>
+                <a href="#skills" class="nav-link text-gray-600 hover:bg-gray-100 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Skills</a>
+                <a href="#experience" class="nav-link text-gray-600 hover:bg-gray-100 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Experience</a>
+                <a href="#portfolio" class="nav-link text-gray-600 hover:bg-gray-100 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Portfolio</a>
+                <a href="#education" class="nav-link text-gray-600 hover:bg-gray-100 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Education</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- Section: Home / About Me -->
+        <section id="home" class="min-h-[calc(100vh-64px)] flex items-center py-16">
+            <div class="flex flex-col md:flex-row items-center justify-between w-full">
+                <div class="md:w-3/5 text-center md:text-left">
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900">
+                        Hi, I'm <span class="text-indigo-600">Rasean Leigh Arenas</span>
+                    </h1>
+                    <p class="mt-4 text-xl text-gray-600">
+                        A dynamic and adaptable professional skilled in both technical support and creative digital marketing.
+                    </p>
+                    <p class="mt-6 text-lg text-gray-700 max-w-3xl">
+                        My objective is to acquire a diverse range of skills and to help individuals and businesses achieve their goals in an efficient, data-driven, and user-focused manner. I bridge the gap between technical problem-solving and creative content strategy.
+                    </p>
+                    <div class="mt-8 flex flex-wrap justify-center md:justify-start gap-4 text-gray-700">
+                        <div class="flex items-center">
+                            <span class="text-indigo-500 mr-2">✉️</span>
+                            <span>raseanleigh@gmail.com</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-indigo-500 mr-2">📞</span>
+                            <span>09812507996</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-indigo-500 mr-2">📍</span>
+                            <span>Mandaue City, Philippines</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:w-2/5 mt-12 md:mt-0 flex justify-center">
+                    <img src="uploaded:Me.jpg-5d3a24f6-5081-46f6-89b7-16217bc32044" 
+                         alt="Rasean Leigh Arenas" 
+                         class="w-64 h-64 sm:w-80 sm:h-80 rounded-full object-cover shadow-2xl border-8 border-white ring-4 ring-indigo-300"
+                         onerror="this.onerror=null;this.src='https://placehold.co/320x320/e0e7ff/4f46e5?text=Rasean+Arenas';">
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Skills -->
+        <section id="skills" class="py-16">
+            <h2 class="text-3xl sm:text-4xl font-bold text-center text-gray-900">Core Competencies</h2>
+            <p class="text-lg text-gray-600 text-center mt-4 max-w-2xl mx-auto">
+                My skills are grouped into three main categories. The chart below provides a visual summary, and you can click the buttons to see the specific skills in each area.
+            </p>
+            <div class="mt-12 bg-white p-6 rounded-lg shadow-xl">
+                <div class="chart-container">
+                    <canvas id="skillsChart"></canvas>
+                </div>
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button id="skill-btn-1" class="toggle-btn w-full text-left p-4 rounded-lg bg-gray-100 hover:bg-indigo-500 hover:text-white font-semibold transition">
+                        1. Time & Resource Management
+                    </button>
+                    <button id="skill-btn-2" class="toggle-btn w-full text-left p-4 rounded-lg bg-gray-100 hover:bg-indigo-500 hover:text-white font-semibold transition">
+                        2. Communication & Collaboration
+                    </button>
+                    <button id="skill-btn-3" class="toggle-btn w-full text-left p-4 rounded-lg bg-gray-100 hover:bg-indigo-500 hover:text-white font-semibold transition">
+                        3. Adaptability & Independence
+                    </button>
+                </div>
+                <div id="skill-details" class="mt-6 p-6 bg-gray-50 rounded-lg hidden">
+                    <h4 id="skill-detail-title" class="text-xl font-semibold text-indigo-700 mb-3"></h4>
+                    <ul id="skill-detail-list" class="list-disc list-inside space-y-2 text-gray-700">
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Work Experience -->
+        <section id="experience" class="py-16">
+            <h2 class="text-3xl sm:text-4xl font-bold text-center text-gray-900">Professional Experience</h2>
+            <p class="text-lg text-gray-600 text-center mt-4 max-w-2xl mx-auto">
+                Here's a breakdown of my recent roles. For my Virtual Assistant position, use the tabs to explore the different hats I wore, from marketing to real estate support.
+            </p>
+
+            <div class="mt-12 space-y-12">
+                <!-- Job 1: Saily -->
+                <div class="bg-white p-6 sm:p-8 rounded-lg shadow-xl">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center">
+                        <h3 class="text-2xl font-bold text-indigo-700">Technical Support Representative - eSIM Services</h3>
+                        <span class="text-gray-500 font-medium mt-2 sm:mt-0">Aug 2025 - Present</span>
+                    </div>
+                    <p class="text-lg font-semibold text-gray-800 mt-1">Planas Chuliganas (Saily)</p>
+                    <ul class="mt-4 list-disc list-inside space-y-2 text-gray-700">
+                        <li>Provided real-time technical assistance to customers via email and live chat regarding eSIM installation, activation, and troubleshooting.</li>
+                        <li>Used CRM and ticketing systems (e.g., Zendesk) to manage and track customer interactions efficiently.</li>
+                        <li>Diagnosed and resolved issues related to network connectivity, data plans, and roaming services.</li>
+                        <li>Maintained high customer satisfaction scores (CSAT) by delivering prompt, empathetic, and accurate support.</li>
+                        <li>Assisted with account management tasks, including plan renewals, refunds, and subscription modifications.</li>
+                    </ul>
+                </div>
+
+                <!-- Job 2: MySource BPO (Interactive) -->
+                <div class="bg-white rounded-lg shadow-xl overflow-hidden">
+                    <div class="p-6 sm:p-8">
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-center">
+                            <h3 class="text-2xl font-bold text-indigo-700">Virtual Assistant - Digital Marketing & Real Estate</h3>
+                            <span class="text-gray-500 font-medium mt-2 sm:mt-0">June 2022 - Aug 2025</span>
+                        </div>
+                        <p class="text-lg font-semibold text-gray-800 mt-1">MySource BPO Solutions Inc., Phil.</p>
+                    </div>
+                    
+                    <!-- Tab Navigation -->
+                    <div class="border-b border-gray-200 px-6 sm:px-8">
+                        <nav class="-mb-px flex flex-wrap gap-x-6 gap-y-2" aria-label="Tabs">
+                            <button class="tab-btn active whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm border-transparent" data-tab="dm">
+                                Digital Marketing & Data
+                            </button>
+                            <button class="tab-btn whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm border-transparent" data-tab="gd">
+                                Graphic Design & Video
+                            </button>
+                            <button class="tab-btn whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm border-transparent" data-tab="re">
+                                Real Estate Support
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Tab Content Panes -->
+                    <div class="p-6 sm:p-8">
+                        <div id="dm-content" class="tab-content">
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li>Managed 6 social media accounts (Twitter, Facebook, Instagram) for owner and business profile.</li>
+                                <li>Created and posted engaging captions and multimedia content to build audience interaction.</li>
+                                <li>Designed, scheduled, and launched email and SMS campaigns.</li>
+                                <li>Collected and analyzed social media data, including comments, reactions, reach, and engagement, to optimize content strategy.</li>
+                                <li>Ranked top-performing posts (with and without ads) for effective content planning.</li>
+                                <li>Tracked campaign performance metrics such as delivery rates, open rates, click-through-rates, and conversions.</li>
+                                <li>Analyzed and ranked campaigns based on sales performance.</li>
+                            </ul>
+                        </div>
+                        <div id="gd-content" class="tab-content hidden">
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li>Designed campaign and product visuals for social media, email, and SMS using Canva and Figma.</li>
+                                <li>Edited videos with CapCut, including adding subtitles, transitions, and trimming to enhance content quality.</li>
+                            </ul>
+                        </div>
+                        <div id="re-content" class="tab-content hidden">
+                             <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li>Conducted skip tracing to locate property owners and obtain accurate contact information.</li>
+                                <li>Used tools like RealeFlow, TruePeople Search, and FastBackground Check for skip tracing.</li>
+                                <li>Engaged prospects through personalized email, SMS campaigns, and cold calls to generate leads and secure appointments.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Portfolio -->
+        <section id="portfolio" class="py-16">
+            <h2 class="text-3xl sm:text-4xl font-bold text-center text-gray-900">Portfolio Highlights</h2>
+            <p class="text-lg text-gray-600 text-center mt-4 max-w-2xl mx-auto">
+                These are visual previews of my work in graphic design and video editing. Click on either card to see the full projects in Figma or Google Drive.
+            </p>
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Graphics Portfolio Card -->
+                <a href="https://www.figma.com/design/DWL3s4E5eVZAcgteibqTFS/MY-SAMPLE-WORKS?node-id=0-1&t=TEQ7HXLvF3zIZgfh-1" target="_blank" class="block bg-white rounded-lg shadow-xl overflow-hidden group transition transform hover:scale-105">
+                    <img src="uploaded:Graphics Preview.jpg-6986ebd1-11e9-47ef-af79-39a74a576aaa" 
+                         alt="Graphics Design Portfolio Preview" 
+                         class="w-full h-64 object-cover"
+                         onerror="this.onerror=null;this.src='https://placehold.co/600x400/d1d5db/1f2937?text=Graphics+Preview';">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Graphic Design</h3>
+                        <p class="text-gray-600 mb-4">Visuals for social media, email, and SMS campaigns using Canva and Figma.</p>
+                        <span class="font-semibold text-indigo-600 group-hover:underline">View on Figma →</span>
+                    </div>
+                </a>
+                <!-- Video Portfolio Card -->
+                <a href="https://drive.google.com/drive/folders/1_gvgAgLLwtFTmxyRPXFf3fQWW4hXAYrr?usp=drive_link" target="_blank" class="block bg-white rounded-lg shadow-xl overflow-hidden group transition transform hover:scale-105">
+                    <img src="uploaded:Video Preview.jpg-6da1c1f5-154d-4614-90e8-93d82d9c9fd3" 
+                         alt="Video Editing Portfolio Preview" 
+                         class="w-full h-64 object-cover"
+                         onerror="this.onerror=null;this.src='https://placehold.co/600x400/d1d5db/1f2937?text=Video+Preview';">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Video Editing</h3>
+                        <p class="text-gray-600 mb-4">Content enhancement with subtitles, transitions, and trimming using CapCut.</p>
+                        <span class="font-semibold text-indigo-600 group-hover:underline">View on Google Drive →</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Section: Education -->
+        <section id="education" class="py-16">
+            <h2 class="text-3xl sm:text-4xl font-bold text-center text-gray-900">Education & Qualifications</h2>
+            <p class="text-lg text-gray-600 text-center mt-4 max-w-2xl mx-auto">
+                My formal education provided the technical foundation for my problem-solving and electronics-related skills.
+            </p>
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-xl border-t-4 border-indigo-500">
+                    <h3 class="text-xl font-bold text-gray-900">TESDA Graduate</h3>
+                    <p class="text-gray-600 mt-2">Electronic Products Assembly and Servicing NCII</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-xl border-t-4 border-indigo-500">
+                    <h3 class="text-xl font-bold text-gray-900">Cebu Technological University</h3>
+                    <p class="text-gray-600 mt-2">Bachelor of Industrial Technology - Electronics</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-xl border-t-4 border-indigo-500">
+                    <h3 class="text-xl font-bold text-gray-900">Talamban National High School</h3>
+                    <p class="text-gray-600 mt-2">Science, Technology, Engineering, and Mathematics (STEM)</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center text-gray-500">
+            &copy; 2025 Rasean Leigh Arenas. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // --- Mobile Menu Toggle ---
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const iconOpen = document.getElementById('menu-icon-open');
+            const iconClose = document.getElementById('menu-icon-close');
+
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                iconOpen.classList.toggle('hidden');
+                iconClose.classList.toggle('hidden');
+            });
+
+            // --- Smooth Scroll & Mobile Menu Close ---
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                    
+                    // Close mobile menu if open
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                        iconOpen.classList.remove('hidden');
+                        iconClose.classList.add('hidden');
+                    }
+                });
+            });
+
+            // --- Skills Chart (Chart.js) ---
+            const skillsData = {
+                categories: [
+                    'Time & Resource Management', 
+                    'Communication & Collaboration', 
+                    'Adaptability & Independence'
+                ],
+                details: [
+                    { 
+                        title: 'Time & Resource Management',
+                        points: [
+                            'Proven ability to meet deadlines',
+                            'Efficient use of time and resources',
+                            'Effective prioritization of tasks'
+                        ]
+                    },
+                    {
+                        title: 'Communication & Collaboration',
+                        points: [
+                            'Clear and concise verbal and written communication',
+                            'Active Listening Skills'
+                        ]
+                    },
+                    {
+                        title: 'Adaptability & Independence',
+                        points: [
+                            'Flexible in handling changes and unexpected challenges',
+                            'Openness to new tools and technologies',
+                            'Ability to work independently with minimal supervision',
+                            'Ability to pivot quickly when needed'
+                        ]
+                    }
+                ]
+            };
+            
+            if (document.getElementById('skillsChart')) {
+                const ctx = document.getElementById('skillsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: skillsData.categories,
+                        datasets: [{
+                            label: 'Core Competencies',
+                            data: [5, 5, 5], 
+                            backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                            borderColor: 'rgba(79, 70, 229, 1)',
+                            pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(79, 70, 229, 1)'
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                                grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                                pointLabels: {
+                                    font: { size: 13, family: 'Inter' },
+                                    color: '#374151',
+                                    callback: function(label) {
+                                        const maxLen = 16;
+                                        if (label.length > maxLen) {
+                                            let lines = [];
+                                            let words = label.split(' ');
+                                            let line = '';
+                                            words.forEach(word => {
+                                                if ((line + word).length > maxLen) {
+                                                    lines.push(line.trim());
+                                                    line = '';
+                                                }
+                                                line += word + ' ';
+                                            });
+                                            lines.push(line.trim());
+                                            return lines;
+                                        }
+                                        return label;
+                                    }
+                                },
+                                ticks: {
+                                    display: false,
+                                    beginAtZero: true,
+                                    max: 5,
+                                    stepSize: 1
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                enabled: true,
+                                callbacks: {
+                                    label: function(context) {
+                                        return ' High Competence';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // --- Skills Toggle Buttons ---
+            const skillBtns = [
+                document.getElementById('skill-btn-1'),
+                document.getElementById('skill-btn-2'),
+                document.getElementById('skill-btn-3')
+            ];
+            const skillDetailBox = document.getElementById('skill-details');
+            const skillDetailTitle = document.getElementById('skill-detail-title');
+            const skillDetailList = document.getElementById('skill-detail-list');
+            let currentSkill = -1;
+
+            skillBtns.forEach((btn, index) => {
+                btn.addEventListener('click', () => {
+                    if (currentSkill === index) {
+                        // Toggle off
+                        skillDetailBox.classList.add('hidden');
+                        btn.classList.remove('active', 'bg-indigo-600', 'text-white');
+                        btn.classList.add('bg-gray-100');
+                        currentSkill = -1;
+                    } else {
+                        // Toggle on
+                        skillDetailBox.classList.remove('hidden');
+                        
+                        // Update content
+                        const data = skillsData.details[index];
+                        skillDetailTitle.textContent = data.title;
+                        skillDetailList.innerHTML = '';
+                        data.points.forEach(point => {
+                            const li = document.createElement('li');
+                            li.textContent = point;
+                            skillDetailList.appendChild(li);
+                        });
+
+                        // Update button styles
+                        skillBtns.forEach(b => {
+                            b.classList.remove('active', 'bg-indigo-600', 'text-white');
+                            b.classList.add('bg-gray-100');
+                        });
+                        btn.classList.add('active', 'bg-indigo-600', 'text-white');
+                        btn.classList.remove('bg-gray-100');
+                        
+                        currentSkill = index;
+                    }
+                });
+            });
+
+            // --- Experience Tabs ---
+            const tabs = document.querySelectorAll('.tab-btn');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const target = tab.dataset.tab;
+
+                    // Deactivate all
+                    tabs.forEach(t => {
+                        t.classList.remove('active', 'border-indigo-600', 'text-indigo-600');
+                        t.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+                    });
+                    contents.forEach(c => c.classList.add('hidden'));
+
+                    // Activate target
+                    tab.classList.add('active', 'border-indigo-600', 'text-indigo-600');
+                    tab.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+                    
+                    const targetContent = document.getElementById(target + '-content');
+                    if(targetContent) {
+                        targetContent.classList.remove('hidden');
+                    }
+                });
+            });
+            
+            // Set initial active tab
+            if(tabs.length > 0) {
+                tabs[0].click();
+            }
+
+        });
+    </script>
+</body>
+</html>
+
